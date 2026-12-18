@@ -1,0 +1,152 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Background Music</title>
+
+<style>
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  padding: 18px;
+  font-family: Arial, sans-serif;
+  background: #fff;
+  color: #222;
+}
+
+.player {
+  width: 100%;
+  max-width: 470px;
+  margin: auto;
+  padding: 20px;
+  border: 1px solid #e5e5e5;
+  border-radius: 12px;
+  box-shadow: 0 2px 8px #00000010;
+}
+
+.topo {
+  display: flex;
+  justify-content: space-between;
+  font-size: 13px;
+  font-weight: bold;
+}
+
+.status, .musica, .tempo {
+  color: #888;
+  font-size: 11px;
+}
+
+.musica { margin-top: 8px; }
+
+.controles {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 18px;
+}
+
+button {
+  width: 36px;
+  height: 36px;
+  border: none;
+  border-radius: 50%;
+  background: #222;
+  color: white;
+  cursor: pointer;
+}
+
+.progresso {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+#barra { flex: 1; min-width: 30px; }
+#volume { width: 55px; }
+</style>
+</head>
+
+<body>
+<div class="player">
+  <div class="topo">
+    <span>BACKGROUND MUSIC</span>
+    <span class="status" id="status">PAUSADO</span>
+  </div>
+
+  <div class="musica">Heavy Metal</div>
+
+  <div class="controles">
+    <button id="botao">▶</button>
+
+    <div class="progresso">
+      <span class="tempo" id="atual">0:00</span>
+      <input type="range" id="barra" min="0" max="100" value="0">
+      <span class="tempo" id="duracao">0:00</span>
+    </div>
+
+    <span>♫</span>
+    <input type="range" id="volume" min="0" max="1" step="0.01" value="0.5">
+  </div>
+
+  <audio id="musica" preload="metadata" loop>
+    <source src="https://raw.githubusercontent.com/AlekSch-lgtm/titas_playlist/background/back-music.mp3" type="audio/mpeg">
+  </audio>
+</div>
+
+<script>
+const musica = document.getElementById("musica");
+const botao = document.getElementById("botao");
+const barra = document.getElementById("barra");
+const volume = document.getElementById("volume");
+
+musica.volume = 0.5;
+
+botao.onclick = async () => {
+  if (musica.paused) {
+    try {
+      await musica.play();
+    } catch (e) {
+      document.getElementById("status").textContent = "ERRO AO REPRODUZIR";
+    }
+  } else {
+    musica.pause();
+  }
+};
+
+musica.onplay = () => {
+  botao.textContent = "Ⅱ";
+  document.getElementById("status").textContent = "REPRODUZINDO";
+};
+
+musica.onpause = () => {
+  botao.textContent = "▶";
+  document.getElementById("status").textContent = "PAUSADO";
+};
+
+musica.ontimeupdate = () => {
+  if (musica.duration) {
+    barra.value = musica.currentTime / musica.duration * 100;
+    document.getElementById("atual").textContent = formatar(musica.currentTime);
+  }
+};
+
+musica.onloadedmetadata = () => {
+  document.getElementById("duracao").textContent = formatar(musica.duration);
+};
+
+barra.oninput = () => {
+  if (musica.duration) musica.currentTime = barra.value / 100 * musica.duration;
+};
+
+volume.oninput = () => musica.volume = volume.value;
+
+function formatar(s) {
+  return Math.floor(s / 60) + ":" + String(Math.floor(s % 60)).padStart(2, "0");
+}
+</script>
+</body>
+</html>
